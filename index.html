@@ -466,7 +466,9 @@
         <h2>Request more information.</h2>
 
         <div class="contact-box">
-          <form id="contact-form" novalidate>
+                   <form
+  action="https://formspree.io/f/xljnrwra"
+  method="POST">
             <div class="field">
               <label for="name">Name</label>
               <input id="name" name="name" type="text" autocomplete="name" required>
@@ -516,7 +518,7 @@
          CONTACT_EMAIL: fallback. If FORM_ENDPOINT is empty, the form opens the
                         visitor's email app with the message filled in. */
       var FORM_ENDPOINT = '';
-      var CONTACT_EMAIL = 'matt.renfro@gmail.com';
+      var CONTACT_EMAIL = 'you@example.com';
 
       var form = document.getElementById('contact-form');
       var statusEl = document.getElementById('form-status');
