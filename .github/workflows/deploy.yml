@@ -1,0 +1,39 @@
+name: Deploy to DreamHost
+
+# Uploads the site to DreamHost over SSH every time main changes.
+# Needs four repository secrets (Settings > Secrets and variables > Actions):
+#   DH_HOST     server name, e.g. mattrenfro.com
+#   DH_USER     DreamHost shell username
+#   DH_PATH     web folder, e.g. /home/USERNAME/mattrenfro.com
+#   DH_SSH_KEY  private deploy key (the matching public key goes in ~/.ssh/authorized_keys on DreamHost)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Upload with rsync over SSH
+        env:
+          DH_HOST: ${{ secrets.DH_HOST }}
+          DH_USER: ${{ secrets.DH_USER }}
+          DH_PATH: ${{ secrets.DH_PATH }}
+          DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DH_SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+          ssh-keyscan -H "$DH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
+          rsync -rltvz --chmod=D755,F644 \
+            --exclude='.git/' --exclude='.github/' --exclude='README.md' --exclude='CNAME' \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
+            ./ "$DH_USER@$DH_HOST:$DH_PATH/"
