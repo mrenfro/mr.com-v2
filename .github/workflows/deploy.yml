@@ -30,10 +30,22 @@ jobs:
           DH_SSH_KEY: ${{ secrets.DH_SSH_KEY }}
         run: |
           install -m 700 -d ~/.ssh
-          printf '%s\n' "$DH_SSH_KEY" > ~/.ssh/deploy_key
+          printf '%s\n' "$DH_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           ssh-keyscan -H "$DH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           rsync -rltvz --chmod=D755,F644 \
             --exclude='.git/' --exclude='.github/' --exclude='README.md' --exclude='CNAME' \
-            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes" \
+            -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes" \
             ./ "$DH_USER@$DH_HOST:$DH_PATH/"
+
+      - name: SSH diagnostics (runs only if the upload failed)
+        if: failure()
+        env:
+          DH_HOST: ${{ secrets.DH_HOST }}
+          DH_USER: ${{ secrets.DH_USER }}
+        run: |
+          echo "Fingerprint of the key stored in DH_SSH_KEY:"
+          ssh-keygen -y -f ~/.ssh/deploy_key | ssh-keygen -lf - || echo "DH_SSH_KEY is not a valid private key"
+          echo "--- login attempt:"
+          ssh -v -o BatchMode=yes -o IdentitiesOnly=yes -i ~/.ssh/deploy_key "$DH_USER@$DH_HOST" true 2>&1 \
+            | grep -Ei "offering|authentications that|permission denied|accepted|no more auth|identity file|sign_and_send" | head -20 || true
