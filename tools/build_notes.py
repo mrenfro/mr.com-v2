@@ -209,7 +209,7 @@ def shell(title, desc, canonical, body, og_type='website', extra_head='', ld=Non
         stats = ("<script>(function(){var s=document.createElement('script');s.async=true;"
                  "s.src='https://gc.zgo.at/count.js';s.setAttribute('data-goatcounter','https://%s.goatcounter.com/count');"
                  "document.head.appendChild(s);})();</script>" % code)
-        footer_note = ' &middot; Anonymous visit counts via <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">GoatCounter</a>. No cookies.'
+        footer_note = ''
     ld_tag = ''
     if ld:
         ld_tag = '<script type="application/ld+json">%s</script>' % json.dumps(ld, ensure_ascii=False).replace('</', '<\\/')

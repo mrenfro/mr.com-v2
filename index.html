@@ -443,7 +443,6 @@
     .note h3 a:hover { color: var(--accent); }
     .note p { color: var(--muted); font-size: 0.95rem; }
     .project-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
-    #stats-note { font-size: 0.82rem; }
     @media (prefers-reduced-motion: reduce) {
       .rotator::after { animation: none; }
       .availability .pulse { animation: none; }
@@ -727,7 +726,6 @@
   <footer>
     <div class="wrap">
       <span>&copy; <span id="year"></span> Matt Renfro &middot; mattrenfro.com</span>
-      <span id="stats-note" hidden>Anonymous visit counts via <a href="https://www.goatcounter.com/" target="_blank" rel="noopener noreferrer">GoatCounter</a>. No cookies.</span>
       <a href="#home">Back to top ↑</a>
     </div>
   </footer>
@@ -950,8 +948,6 @@
         gc.src = 'https://gc.zgo.at/count.js';
         gc.setAttribute('data-goatcounter', 'https://' + GOATCOUNTER_CODE + '.goatcounter.com/count');
         document.head.appendChild(gc);
-        var statsNote = document.getElementById('stats-note');
-        if (statsNote) statsNote.hidden = false;
       }
 
       /* "Ask about this" links preselect the dropdown in the contact form */
