@@ -22,6 +22,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      - name: Build notes from Markdown
+        run: python3 tools/build_notes.py
+
       - name: Upload with rsync over SSH
         env:
           DH_HOST: ${{ secrets.DH_HOST }}
@@ -35,6 +38,7 @@ jobs:
           ssh-keyscan -H "$DH_HOST" >> ~/.ssh/known_hosts 2>/dev/null
           rsync -rltvz --chmod=D755,F644 \
             --exclude='.git/' --exclude='.github/' --exclude='README.md' --exclude='CNAME' \
+            --exclude='content/' --exclude='tools/' --exclude='.gitignore' \
             -e "ssh -i ~/.ssh/deploy_key -o IdentitiesOnly=yes -o BatchMode=yes" \
             ./ "$DH_USER@$DH_HOST:$DH_PATH/"
 
