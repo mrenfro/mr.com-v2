@@ -969,7 +969,20 @@
            url:      link for non-GitHub work, such as a write-up (optional)
          Stars, language and last-updated date are read live from GitHub for entries with a repo. */
       var GITHUB_USER = 'mrenfro';
-      var PROJECTS = [];
+      var PROJECTS = [
+        {
+          title: 'Fairway Stakes',
+          category: 'Web',
+          blurb: 'A bright, cartoony mobile golf game where players stake coins in head-to-head matches across five themed courses. Swing meter, spin, wind and sloped greens, collectible club cards, daily quests and a locker room.',
+          tags: ['HTML5 Canvas', 'JavaScript', 'Mobile game']
+        },
+        {
+          title: 'Proof: Coach Studio',
+          category: 'Web',
+          blurb: 'A tool for online fitness coaches that turns client check-ins into shareable progress posts. Clients check in from a link, and the coach gets branded post images and captions, a content plan and permission tracking.',
+          tags: ['JavaScript', 'Canvas', 'SaaS', 'Social sharing']
+        }
+      ];
 
       function mk(tag, cls, text) {
         var e = document.createElement(tag);
