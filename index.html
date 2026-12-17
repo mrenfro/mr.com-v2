@@ -454,7 +454,7 @@
     .note h3 a { color: var(--text); }
     .note h3 a:hover { color: var(--accent); }
     .note p { color: var(--muted); font-size: 0.95rem; }
-    .project-img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
+    .project-img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; border: 1px solid var(--line); }
     @media (prefers-reduced-motion: reduce) {
       .rotator::after { animation: none; }
       .availability .pulse { animation: none; }
@@ -984,9 +984,19 @@
       var PROJECTS = [
         {
           title: 'Fairway Stakes',
+          image: 'assets/projects/fairway-stakes.jpg',
+          imageAlt: 'Fairway Stakes home screen with a course, a wager slider and a Play button',
           category: 'Web',
           blurb: 'A bright, cartoony mobile golf game where players stake virtual coins in head-to-head matches across five themed courses. Swing meter, spin, wind and sloped greens, collectible club cards, daily quests and a locker room.',
           tags: ['HTML5 Canvas', 'JavaScript', 'Mobile game']
+        },
+        {
+          title: 'Person Card Holder',
+          image: 'assets/projects/person-card-holder.jpg',
+          imageAlt: 'Person Card Holder setup screen asking the user to create a master password for their vault',
+          category: 'Web',
+          blurb: 'An offline-first vault for keeping payment card details on your own device. Everything is protected by a master password, with no account and no server, and a backup you can restore from.',
+          tags: ['JavaScript', 'Encryption', 'Offline-first']
         },
         {
           title: 'Proof: Coach Studio',
