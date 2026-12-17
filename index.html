@@ -388,7 +388,19 @@
     .chip:hover { border-color: var(--accent); color: var(--text); }
     .chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
-    .projects { grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+    .projects { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; padding: 4px 2px 14px; scrollbar-width: thin; }
+    .projects:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+    .projects .project { flex: 0 0 min(380px, 84%); scroll-snap-align: start; }
+    .slider-nav { display: flex; align-items: center; justify-content: flex-end; gap: 10px; margin-top: 10px; }
+    .slider-nav[hidden] { display: none; }
+    .slider-nav .count { margin-right: auto; font-size: 0.85rem; color: var(--muted); }
+    .slider-btn { width: 44px; height: 44px; border-radius: 50%; border: 1px solid var(--line); background: var(--bg); color: var(--text); font-size: 1.2rem; cursor: pointer; transition: border-color .15s, color .15s, opacity .15s; }
+    .slider-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .slider-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .slider-btn:disabled { opacity: 0.35; cursor: default; }
+    .project-img.ph { display: grid; place-items: center; border: 1px solid var(--line); background:
+      radial-gradient(circle at 25% 20%, color-mix(in srgb, var(--accent) 38%, transparent), transparent 60%),
+      linear-gradient(135deg, color-mix(in srgb, var(--accent) 16%, var(--bg-alt)), var(--bg-alt)); color: var(--accent); font-size: 3rem; font-weight: 800; letter-spacing: -0.04em; }
     .project { display: flex; flex-direction: column; gap: 12px; }
     .project[hidden] { display: none; }
     .project-head { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
@@ -1017,6 +1029,11 @@
           var shot = mk('img', 'project-img');
           shot.src = p.image; shot.alt = p.imageAlt || (p.title + ' screenshot'); shot.loading = 'lazy';
           card.appendChild(shot);
+        } else {
+          /* No screenshot yet: show a monogram tile so every card has a thumbnail */
+          var ph = mk('div', 'project-img ph', (p.title || p.repo || '?').split(/[\s:]+/).filter(Boolean).slice(0, 2).map(function (w) { return w.charAt(0).toUpperCase(); }).join(''));
+          ph.setAttribute('aria-hidden', 'true');
+          card.appendChild(ph);
         }
         var head = mk('div', 'project-head');
         head.appendChild(mk('h3', '', p.title || p.repo));
@@ -1083,8 +1100,39 @@
             filters.appendChild(b);
           });
         }
+        /* Slider controls: arrows, counter, keyboard (arrow keys while the row is focused) */
+        grid.tabIndex = 0;
+        grid.setAttribute('role', 'region');
+        grid.setAttribute('aria-label', 'Projects slider');
+        var nav = mk('div', 'slider-nav');
+        var count = mk('span', 'count');
+        count.setAttribute('aria-live', 'polite');
+        var prev = mk('button', 'slider-btn', '\u2190'); prev.type = 'button'; prev.setAttribute('aria-label', 'Previous project');
+        var next = mk('button', 'slider-btn', '\u2192'); next.type = 'button'; next.setAttribute('aria-label', 'Next project');
+        nav.appendChild(count); nav.appendChild(prev); nav.appendChild(next);
+        grid.parentNode.insertBefore(nav, grid.nextSibling);
+        function visibleCards() { return Array.prototype.filter.call(grid.children, function (c) { return !c.hidden; }); }
+        function step() { var c = visibleCards()[0]; return c ? c.getBoundingClientRect().width + 20 : 300; }
+        function update() {
+          var cards = visibleCards();
+          nav.hidden = grid.scrollWidth <= grid.clientWidth + 4;
+          prev.disabled = grid.scrollLeft <= 4;
+          next.disabled = grid.scrollLeft + grid.clientWidth >= grid.scrollWidth - 4;
+          var idx = Math.min(cards.length, Math.round(grid.scrollLeft / step()) + 1);
+          count.textContent = cards.length ? idx + ' / ' + cards.length : '';
+        }
+        prev.addEventListener('click', function () { grid.scrollBy({ left: -step(), behavior: 'smooth' }); });
+        next.addEventListener('click', function () { grid.scrollBy({ left: step(), behavior: 'smooth' }); });
+        grid.addEventListener('keydown', function (e) {
+          if (e.key === 'ArrowRight') { e.preventDefault(); next.click(); }
+          if (e.key === 'ArrowLeft') { e.preventDefault(); prev.click(); }
+        });
+        grid.addEventListener('scroll', function () { window.requestAnimationFrame(update); });
+        window.addEventListener('resize', update);
+        Array.prototype.forEach.call(filters.children, function (b) { b.addEventListener('click', function () { grid.scrollLeft = 0; setTimeout(update, 50); }); });
         section.hidden = false;
         document.getElementById('nav-portfolio').hidden = false;
+        update();
       }
       initPortfolio();
 
